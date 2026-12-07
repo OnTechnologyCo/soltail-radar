@@ -1,0 +1,6 @@
+# SolTail Radar — Solana Long-Tail Analytics Studio
+
+- Live URL: https://ontechnologyco.github.io/soltail-radar/
+- Embed URL: https://ontechnologyco.github.io/soltail-radar/?embed=1&feed=new_pools
+- GitHub Repo: https://github.com/OnTechnologyCo/soltail-radar
+- Data Sources: CoinGecko API v3 (`simple/price`, `coins/markets?category=solana-ecosystem`) and GeckoTerminal Onchain API v2 (`networks/solana/trending_pools`, `networks/solana/new_pools`).

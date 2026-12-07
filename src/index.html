@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SolTail Radar — Solana Long-Tail Liquidity, Survival &amp; Narrative Analytics</title>
+  <meta name="description" content="Real-time Solana Long-Tail launchpad survival, liquidity health, orderflow skew, narrative breadth, CSV export, and embeddable chart cards powered by CoinGecko &amp; GeckoTerminal APIs." />
+  <meta property="og:title" content="SolTail Radar — Live Solana Long-Tail Analytics &amp; Embeddable Media Studio" />
+  <meta property="og:description" content="Turn live CoinGecko &amp; GeckoTerminal Solana onchain data into launchpad survival metrics, traceable Markdown research briefs, and embeddable writer cards." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ontechnologyco.github.io/soltail-radar/" />
+  <link rel="canonical" href="https://ontechnologyco.github.io/soltail-radar/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "SolTail Radar",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Web",
+    "url": "https://ontechnologyco.github.io/soltail-radar/",
+    "description": "Live Solana Long-Tail launchpad survival, liquidity health, narrative breadth, and embeddable chart analytics studio powered by CoinGecko and GeckoTerminal APIs.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root { --bg:#080d1a; --panel:#111a2e; --panel2:#0c1424; --border:#23314d; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --sol:#14f195; --purple:#9945ff; --warn:#f59e0b; --err:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif; background:radial-gradient(circle at 12% 0%,rgba(20,241,149,.09),transparent 42%),radial-gradient(circle at 88% 5%,rgba(153,69,255,.11),transparent 38%),var(--bg); color:var(--text); line-height:1.5; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:1200px; margin:0 auto; padding:20px; }
+    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:19px; }
+    .logo { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,var(--sol),var(--purple)); color:#080d1a; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:13px; }
+    .badge { padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(20,241,149,.14); color:var(--sol); border:1px solid rgba(20,241,149,.35); }
+    .header-right { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .controls { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0; align-items:center; }
+    select, button, input { font:inherit; padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--text); font-size:13px; }
+    button { cursor:pointer; font-weight:600; }
+    button:hover { border-color:#475569; }
+    button.primary { background:linear-gradient(135deg,#0284c7,#7c3aed); border-color:transparent; color:#fff; }
+    button.sol-btn { background:rgba(20,241,149,.14); border-color:rgba(20,241,149,.4); color:var(--sol); }
+    .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:18px; }
+    @media (max-width:900px) { .kpis { grid-template-columns:repeat(2,1fr); } }
+    .kpi { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .kpi span { display:block; font-size:12px; color:var(--muted); }
+    .kpi strong { display:block; font-size:21px; margin-top:4px; color:var(--sol); }
+    .grid { display:grid; grid-template-columns:1.38fr 0.62fr; gap:16px; }
+    @media (max-width:940px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:16px; }
+    .card h2 { margin:0 0 12px; font-size:15px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--border); white-space:nowrap; }
+    th { color:var(--muted); font-weight:600; }
+    td.wrap-cell { white-space:normal; min-width:120px; }
+    .pill { display:inline-block; padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; }
+    .pill.ok { background:rgba(20,241,149,.16); color:var(--sol); }
+    .pill.warn { background:rgba(245,158,11,.18); color:#fcd34d; }
+    .pill.err { background:rgba(239,68,68,.18); color:#fca5a5; }
+    .bar-row { margin-bottom:10px; }
+    .bar-meta { display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px; }
+    .bar-bg { height:10px; background:var(--panel2); border-radius:999px; overflow:hidden; }
+    .bar-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--sol)); }
+    pre { background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:12px; font-size:11.5px; overflow:auto; max-height:240px; white-space:pre-wrap; word-break:break-word; margin:0; }
+    .status { font-size:12px; color:var(--muted); }
+    .links-row { display:flex; gap:6px; font-size:11px; }
+    .embed-hide { display:block; }
+    body.embed .embed-hide { display:none; }
+    footer { padding:16px 0 28px; border-top:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="logo">SR</span>
+        <span>SolTail Radar</span>
+        <span class="badge">CoinGecko &amp; GeckoTerminal Live Solana Data</span>
+      </div>
+      <div class="header-right">
+        <span class="status" id="solTicker">SOL: loading...</span>
+        <button id="walletBtn" class="sol-btn embed-hide">Connect Solana Wallet</button>
+        <a class="embed-hide" href="https://github.com/OnTechnologyCo/soltail-radar" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </header>
+
+    <div class="controls">
+      <select id="feedSelect" aria-label="Solana Pool Feed">
+        <option value="trending_pools">Solana Trending Pools (Live Onchain)</option>
+        <option value="new_pools">Solana New Launchpad Pools (Survival Study)</option>
+      </select>
+      <input id="filterInput" type="text" placeholder="Filter by token or DEX (e.g. raydium, pump)" aria-label="Filter pools" />
+      <button id="refreshBtn" class="primary">Refresh Live Data</button>
+      <button id="csvBtn" class="embed-hide">Export CSV</button>
+      <button id="copyBriefBtn" class="embed-hide">Copy Markdown Brief</button>
+      <button id="copyEmbedBtn" class="embed-hide">Copy Embed &lt;iframe&gt;</button>
+      <span class="status" id="statusText">Initializing live feeds...</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span>Pools Analyzed</span><strong id="kpiPools">—</strong></div>
+      <div class="kpi"><span>Survival (&ge;$10K &amp; &ge;10 tx)</span><strong id="kpiSurvival">—</strong></div>
+      <div class="kpi"><span>Aggregate Liquidity</span><strong id="kpiLiq">—</strong></div>
+      <div class="kpi"><span>24h DEX Volume</span><strong id="kpiVol">—</strong></div>
+      <div class="kpi"><span>Avg Health Score</span><strong id="kpiHealth">—</strong></div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>
+            <span>Live Solana Long-Tail Pools (100% Source-Linked, Zero Fabricated Data)</span>
+            <span class="status" id="sourceLabel">api.geckoterminal.com/api/v2/networks/solana</span>
+          </h2>
+          <div style="overflow:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pool / Onchain Links</th>
+                  <th>DEX</th>
+                  <th>24h %</th>
+                  <th>Liquidity</th>
+                  <th>24h Vol</th>
+                  <th>Buy %</th>
+                  <th>Health</th>
+                  <th>Risk Flags</th>
+                </tr>
+              </thead>
+              <tbody id="poolRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card embed-hide">
+          <h2>
+            <span>Solana Ecosystem Narrative Breadth (CoinGecko Markets)</span>
+            <span class="status" id="ecoSummary">Loading ecosystem breadth...</span>
+          </h2>
+          <div style="overflow:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Token</th>
+                  <th>Price (USD)</th>
+                  <th>24h %</th>
+                  <th>Market Cap</th>
+                  <th>24h Volume</th>
+                  <th>Vol / MCap</th>
+                </tr>
+              </thead>
+              <tbody id="ecoRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>DEX Survival &amp; Volume Share</h2>
+          <div id="dexBars"></div>
+        </div>
+        <div class="card embed-hide">
+          <h2>Traceable Markdown Research Brief</h2>
+          <pre id="briefOut">Fetching live CoinGecko &amp; GeckoTerminal data...</pre>
+        </div>
+        <div class="card embed-hide">
+          <h2>Embeddable Writer Card (&lt;iframe&gt;)</h2>
+          <pre id="embedOut"></pre>
+        </div>
+      </div>
+    </div>
+
+    <footer class="embed-hide">
+      <span>SolTail Radar v1.0.0 &middot; Built for Superteam &times; CoinGecko Long Tail Hackathon (Analytics, Data &amp; Media Track)</span>
+      <span>Data: CoinGecko API &amp; GeckoTerminal Solana Onchain API &middot; <a href="./llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+
+  <script src="./analytics-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const params = new URLSearchParams(location.search);
+      if (params.get('embed') === '1') document.body.classList.add('embed');
+      const feedSelect = document.getElementById('feedSelect');
+      if (params.get('feed') === 'new_pools') feedSelect.value = 'new_pools';
+
+      const filterInput = document.getElementById('filterInput');
+      const statusText = document.getElementById('statusText');
+      const solTicker = document.getElementById('solTicker');
+      const poolRows = document.getElementById('poolRows');
+      const ecoRows = document.getElementById('ecoRows');
+      const ecoSummary = document.getElementById('ecoSummary');
+      const dexBars = document.getElementById('dexBars');
+      const briefOut = document.getElementById('briefOut');
+      const embedOut = document.getElementById('embedOut');
+      const sourceLabel = document.getElementById('sourceLabel');
+      const walletBtn = document.getElementById('walletBtn');
+
+      let lastAnalysis = null;
+      let lastMeta = null;
+      let lastBrief = '';
+
+      function clearEl(el) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function renderPools(analysis, meta) {
+        const q = (filterInput.value || '').trim().toLowerCase();
+        const filteredPools = q
+          ? analysis.pools.filter(function (p) { return p.name.toLowerCase().includes(q) || p.dexId.toLowerCase().includes(q); })
+          : analysis.pools;
+
+        const s = analysis.summary;
+        document.getElementById('kpiPools').textContent = String(s.totalPools);
+        document.getElementById('kpiSurvival').textContent = s.survivalRatePct + '% (' + s.survivedCount + '/' + s.totalPools + ')';
+        document.getElementById('kpiLiq').textContent = SolTailEngine.formatUsd(s.totalLiquidityUsd);
+        document.getElementById('kpiVol').textContent = SolTailEngine.formatUsd(s.totalVol24hUsd);
+        document.getElementById('kpiHealth').textContent = s.avgHealth + '/100';
+
+        clearEl(poolRows);
+        filteredPools.forEach(function (p) {
+          const tr = document.createElement('tr');
+          const tdName = document.createElement('td');
+          tdName.className = 'wrap-cell';
+          const titleDiv = document.createElement('div');
+          const a = document.createElement('a');
+          a.href = p.geckoUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = p.name;
+          titleDiv.appendChild(a);
+
+          const linksDiv = document.createElement('div');
+          linksDiv.className = 'links-row';
+          [
+            { label: 'Solscan', href: p.solscanUrl },
+            { label: 'Jupiter', href: p.jupiterUrl }
+          ].forEach(function (lnk) {
+            const la = document.createElement('a');
+            la.href = lnk.href;
+            la.target = '_blank';
+            la.rel = 'noopener noreferrer';
+            la.textContent = lnk.label;
+            linksDiv.appendChild(la);
+          });
+          tdName.appendChild(titleDiv);
+          tdName.appendChild(linksDiv);
+          tr.appendChild(tdName);
+
+          [
+            p.dexId,
+            (p.change24h >= 0 ? '+' : '') + p.change24h.toFixed(1) + '%',
+            SolTailEngine.formatUsd(p.reserveUsd),
+            SolTailEngine.formatUsd(p.vol24h),
+            p.buyRatioPct + '%'
+          ].forEach(function (val) {
+            const td = document.createElement('td');
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+
+          const tdHealth = document.createElement('td');
+          const hSpan = document.createElement('span');
+          hSpan.className = 'pill ' + (p.health >= 70 ? 'ok' : (p.health >= 45 ? 'warn' : 'err'));
+          hSpan.textContent = p.health + '/100';
+          tdHealth.appendChild(hSpan);
+          tr.appendChild(tdHealth);
+
+          const tdFlags = document.createElement('td');
+          tdFlags.className = 'wrap-cell';
+          tdFlags.textContent = p.flags.length ? p.flags.join(', ') : 'CLEAN';
+          tr.appendChild(tdFlags);
+          poolRows.appendChild(tr);
+        });
+
+        clearEl(dexBars);
+        const maxVol = Math.max(1, analysis.dexBreakdown.reduce(function (m, d) { return Math.max(m, d.totalVol24hUsd); }, 1));
+        analysis.dexBreakdown.slice(0, 7).forEach(function (d) {
+          const row = document.createElement('div');
+          row.className = 'bar-row';
+          const metaDiv = document.createElement('div');
+          metaDiv.className = 'bar-meta';
+          const left = document.createElement('span');
+          left.textContent = d.dexId + ' (' + d.count + ' pools · ' + d.survivalRatePct + '% alive)';
+          const right = document.createElement('span');
+          right.textContent = SolTailEngine.formatUsd(d.totalVol24hUsd);
+          metaDiv.appendChild(left);
+          metaDiv.appendChild(right);
+
+          const bg = document.createElement('div');
+          bg.className = 'bar-bg';
+          const fill = document.createElement('div');
+          fill.className = 'bar-fill';
+          fill.style.width = Math.max(4, Math.round((d.totalVol24hUsd / maxVol) * 100)) + '%';
+          bg.appendChild(fill);
+
+          row.appendChild(metaDiv);
+          row.appendChild(bg);
+          dexBars.appendChild(row);
+        });
+
+        lastBrief = SolTailEngine.generateDataBriefMarkdown(analysis, meta);
+        briefOut.textContent = lastBrief;
+        embedOut.textContent = SolTailEngine.generateEmbedSnippet('https://ontechnologyco.github.io/soltail-radar/', feedSelect.value);
+      }
+
+      function renderEcosystem(eco) {
+        ecoSummary.textContent = eco.summary.gainers + '/' + eco.summary.totalCoins + ' green (' + eco.summary.breadthPct + '% breadth) · MCap ' + SolTailEngine.formatUsd(eco.summary.totalMcapUsd);
+        clearEl(ecoRows);
+        eco.coins.forEach(function (c) {
+          const tr = document.createElement('tr');
+          const tdTok = document.createElement('td');
+          const a = document.createElement('a');
+          a.href = c.coingeckoUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = c.symbol + ' (' + c.name + ')';
+          tdTok.appendChild(a);
+          tr.appendChild(tdTok);
+
+          [
+            '$' + (c.priceUsd >= 1 ? c.priceUsd.toFixed(2) : c.priceUsd.toPrecision(4)),
+            (c.change24h >= 0 ? '+' : '') + c.change24h.toFixed(2) + '%',
+            SolTailEngine.formatUsd(c.marketCapUsd),
+            SolTailEngine.formatUsd(c.vol24hUsd),
+            c.volToMcapPct + '%'
+          ].forEach(function (val) {
+            const td = document.createElement('td');
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+          ecoRows.appendChild(tr);
+        });
+      }
+
+      async function fetchLive() {
+        const feed = feedSelect.value;
+        const poolUrl = 'https://api.geckoterminal.com/api/v2/networks/solana/' + feed + '?page=1';
+        const solUrl = 'https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd&include_24hr_change=true';
+        const ecoUrl = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=10&page=1';
+        sourceLabel.textContent = 'Live: ' + poolUrl.replace('https://', '');
+        statusText.textContent = 'Fetching live Solana data from CoinGecko & GeckoTerminal...';
+        try {
+          const [poolRes, solRes, ecoRes] = await Promise.all([
+            fetch(poolUrl, { headers: { Accept: 'application/json' } }),
+            fetch(solUrl, { headers: { Accept: 'application/json' } }).catch(function () { return null; }),
+            fetch(ecoUrl, { headers: { Accept: 'application/json' } }).catch(function () { return null; })
+          ]);
+          if (!poolRes.ok) throw new Error('GeckoTerminal HTTP ' + poolRes.status);
+          const poolJson = await poolRes.json();
+          let solPriceUsd = 0, solChange24h = 0;
+          if (solRes && solRes.ok) {
+            const solJson = await solRes.json();
+            if (solJson && solJson.solana) {
+              solPriceUsd = Number(solJson.solana.usd || 0);
+              solChange24h = Number(solJson.solana.usd_24h_change || 0);
+              solTicker.textContent = 'SOL: $' + solPriceUsd.toFixed(2) + ' (' + (solChange24h >= 0 ? '+' : '') + solChange24h.toFixed(2) + '%)';
+            }
+          }
+          if (ecoRes && ecoRes.ok) {
+            const ecoJson = await ecoRes.json();
+            if (Array.isArray(ecoJson) && ecoJson.length) {
+              renderEcosystem(SolTailEngine.analyzeEcosystemCoins(ecoJson));
+            }
+          }
+          const analysis = SolTailEngine.analyzePools(poolJson.data || []);
+          const fetchedAt = new Date().toISOString();
+          lastAnalysis = analysis;
+          lastMeta = { solPriceUsd, solChange24h, fetchedAt, sourceUrl: poolUrl };
+          renderPools(lastAnalysis, lastMeta);
+          statusText.textContent = 'Synced ' + analysis.summary.totalPools + ' live Solana pools at ' + fetchedAt;
+        } catch (err) {
+          statusText.textContent = 'Fetch error: ' + (err && err.message ? err.message : String(err));
+        }
+      }
+
+      document.getElementById('refreshBtn').addEventListener('click', fetchLive);
+      feedSelect.addEventListener('change', fetchLive);
+      filterInput.addEventListener('input', function () {
+        if (lastAnalysis && lastMeta) renderPools(lastAnalysis, lastMeta);
+      });
+      document.getElementById('csvBtn').addEventListener('click', function () {
+        if (!lastAnalysis) return;
+        const blob = new Blob([SolTailEngine.toCsv(lastAnalysis)], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'soltail-solana-' + feedSelect.value + '.csv';
+        a.click();
+        statusText.textContent = 'Exported CSV (' + lastAnalysis.summary.totalPools + ' pools)';
+      });
+      document.getElementById('copyBriefBtn').addEventListener('click', function () {
+        if (lastBrief && navigator.clipboard) navigator.clipboard.writeText(lastBrief);
+        statusText.textContent = 'Copied source-cited Markdown brief';
+      });
+      document.getElementById('copyEmbedBtn').addEventListener('click', function () {
+        if (embedOut.textContent && navigator.clipboard) navigator.clipboard.writeText(embedOut.textContent);
+        statusText.textContent = 'Copied Embed <iframe> snippet';
+      });
+      walletBtn.addEventListener('click', async function () {
+        const provider = (window.phantom && window.phantom.solana) || window.solana;
+        if (!provider || !provider.connect) {
+          statusText.textContent = 'Install Phantom or Solflare to connect a Solana wallet (read-only).';
+          return;
+        }
+        try {
+          const resp = await provider.connect();
+          const pk = resp.publicKey.toString();
+          walletBtn.textContent = 'SOL: ' + pk.slice(0, 4) + '...' + pk.slice(-4);
+          statusText.textContent = 'Connected Solana wallet (read-only): ' + pk;
+        } catch (e) {
+          statusText.textContent = 'Wallet connection cancelled.';
+        }
+      });
+
+      embedOut.textContent = SolTailEngine.generateEmbedSnippet('https://ontechnologyco.github.io/soltail-radar/', feedSelect.value);
+      fetchLive();
+    })();
+  </script>
+</body>
+</html>
